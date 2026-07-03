@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live24 - 24/7 YouTube Live Playout Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon"><i class="fa-solid fa-tower-broadcast"></i></div>
+        <div class="logo-text">
+          <h1>Live<span>24</span></h1>
+          <p>24/7 Stream Playout Server</p>
+        </div>
+      </div>
+      <div class="status-badge-container">
+        <div id="stream-status-badge" class="status-badge stopped">
+          <span class="pulse-dot"></span>
+          <span class="status-text">OFFLINE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+      <!-- Left Column: Controls & Configuration -->
+      <section class="dashboard-col col-left">
+        <!-- Stream Control Card -->
+        <div class="glass-card card-control">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-circle-play"></i> Stream Controls</h3>
+            <span id="uptime-display" class="uptime-text">Uptime: 00:00:00</span>
+          </div>
+          <div class="card-body">
+            <div class="action-buttons">
+              <button id="btn-start" class="btn btn-primary btn-glow">
+                <i class="fa-solid fa-play"></i> Start Stream
+              </button>
+              <button id="btn-stop" class="btn btn-danger" disabled>
+                <i class="fa-solid fa-stop"></i> Stop Stream
+              </button>
+            </div>
+            
+            <div class="stats-row">
+              <div class="stat-box">
+                <span class="stat-label">Output Format</span>
+                <span class="stat-value">720p @ 30 FPS</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Transcoding CPU</span>
+                <span class="stat-value text-green">~0% (Direct Copy)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configuration Card -->
+        <div class="glass-card card-config">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-gears"></i> Server Settings</h3>
+          </div>
+          <div class="card-body">
+            <form id="config-form">
+              <div class="form-group">
+                <label for="rtmp-url">RTMP Server URL</label>
+                <input type="text" id="rtmp-url" value="rtmp://a.rtmp.youtube.com/live2" placeholder="e.g. rtmp://a.rtmp.youtube.com/live2">
+              </div>
+              <div class="form-group">
+                <label for="stream-key">Stream Key</label>
+                <div class="password-input-container">
+                  <input type="password" id="stream-key" placeholder="Paste your stream key here">
+                  <button type="button" id="btn-toggle-key" class="btn-icon">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-secondary">
+                <i class="fa-solid fa-floppy-disk"></i> Save Settings
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- YouTube Video Grabber -->
+        <div class="glass-card card-download">
+          <div class="card-header">
+            <h3><i class="fa-brands fa-youtube"></i> Add YouTube Video</h3>
+          </div>
+          <div class="card-body">
+            <div class="input-action-row">
+              <input type="text" id="yt-url" placeholder="https://www.youtube.com/watch?v=...">
+              <button id="btn-download" class="btn btn-accent">
+                <i class="fa-solid fa-download"></i> Add
+              </button>
+            </div>
+            <p class="help-text">The video will download and automatically transcode to standard 720p format for smooth playout.</p>
+
+            <!-- Download Progress Panel (Hidden by default) -->
+            <div id="download-progress-container" class="progress-panel hidden">
+              <div class="progress-info">
+                <span id="download-status-label">Downloading...</span>
+                <span id="download-percent-label">0%</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div id="download-progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Queue & Logs -->
+      <section class="dashboard-col col-right">
+        <!-- Playlist Manager -->
+        <div class="glass-card card-playlist">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-list-ol"></i> Video Playback Queue</h3>
+            <span id="queue-count" class="badge">0 videos</span>
+          </div>
+          <div class="card-body">
+            <div id="playlist-empty" class="empty-state">
+              <i class="fa-solid fa-video-slash"></i>
+              <p>No videos in library. Add a YouTube video link on the left to start.</p>
+            </div>
+            <ul id="playlist-list" class="playlist-items">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- Live Terminal logs -->
+        <div class="glass-card card-logs">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-terminal"></i> Live Stream Console</h3>
+            <button id="btn-clear-logs" class="btn-clear"><i class="fa-solid fa-trash-can"></i> Clear</button>
+          </div>
+          <div class="card-body">
+            <div id="log-terminal" class="terminal-box">
+              <div class="log-line system-line">[SYSTEM] Ready. Start the stream or configure server settings.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Socket.io -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- App JS -->
+  <script src="app.js"></script>
+</body>
+</html>

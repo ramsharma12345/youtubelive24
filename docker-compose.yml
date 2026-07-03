@@ -1,0 +1,14 @@
+services:
+  live24-streamer:
+    build: .
+    container_name: live24-streamer
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./db:/usr/src/app/db
+      - ./videos:/usr/src/app/videos
+      - ./downloads:/usr/src/app/downloads
+    environment:
+      - PORT=3000
+      - NODE_ENV=production

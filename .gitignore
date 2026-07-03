@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment variables
+.env
+.env.local
+
+# Databases and configuration
+db/db.json
+playlist.txt
+
+# Media directories (ignore all downloaded and transcoded video files)
+downloads/
+videos/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+npm-debug.log*
+
+# Office files
+*.docx
